@@ -1964,6 +1964,7 @@ static void apply_eq(void)                   /* changed() chama apply(), que pas
     changed();
     ui.knobs = 1;
 }
+static uint32_t nz_time(uint32_t t) { return t ? t : 1u; }   /* 0 never: sem arredondar ms par para cima (usado por pen_tela.h) */
 /* a tela mostra uma fileira de knobs, que o FADER BANK escolhe: 1 a 4, ou 5 a 8 com o botao aceso. Mexer nos knobs 5 a 8
  * nao troca a fileira (pedido do William, 25/12/2026); com ela fixa em 5 a 8, mexer num knob de 1 a 4 mostra estes por PG_MS */
 #define PG_MS 8000u

@@ -103,7 +103,7 @@ static ENXUTA void pen_mede_passo(void)             /* laco principal: uma leitu
     if ((uint32_t)us > pm.pior)
         pm.pior = (uint32_t)us;
     now = plat_ms();
-    pm.ult = now | 1u;
+    pm.ult = nz_time(now);
     if (now - pm.t0 >= PM_MS) {
         uint32_t el = now - pm.t0, f = pm.fase, voz = (pm.voz + pm.n / 2u) / pm.n;
         if (!(pm.tem >> f & 1u) || voz >= pm.r[f].voz) {   /* fica a volta com mais vozes: a foto pode vir depois */
