@@ -3901,7 +3901,7 @@ static ENXUTA void input(void)
                 set.rsize = (uint8_t)(v >= 4000 ? 100 : v <= 96 ? 0 : v * 100 / 4096);
                 changed();
                 pg58();
-                if (ui.fz) say_n("SALA DO REVERB", set.rsize, 0);
+                if (!ui.page || ui.fz) say_n("SALA DO REVERB", set.rsize, 0);
             }
         }
     }
@@ -3919,7 +3919,7 @@ static ENXUTA void input(void)
         set.curve = (uint8_t)clamp(set.curve + (e > 0 ? 1 : -1), 0, 3);
         changed();
         pg58();
-        if (ui.fz) app_say("VELOCITY", CURVA[set.curve]);
+        if (!ui.page || ui.fz) app_say("VELOCITY", CURVA[set.curve]);
     }
     plat_enc(EN_ALGO);                       /* K7: livre (le e joga fora, para o giro nao sobrar para a tela do GLOBE) */
     if ((e = plat_enc(EN_PRESET))) {         /* K8: o volume geral */

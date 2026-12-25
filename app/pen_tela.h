@@ -492,7 +492,11 @@ static ENXUTA void pen_fundo(void)
 #if VIN
             vin.m = 0;
 #endif
-            if (pen.atual >= 0) pen_para(), ui.head = 1;
+            if (pen.atual >= 0) {
+                pen_para(), ui.head = 1;
+                if (!pt.aberta)
+                    pen_liga(0);                 /* pendrive tirado tocando: a porta USB volta ao computador */
+            }
         }
         pt.desenha = 1;
     }
