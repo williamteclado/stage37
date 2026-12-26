@@ -618,7 +618,7 @@ static void splash(void)                           /* the app's (APP_SPLASH), or
 
 static void fm1_main(void)
 {
-    int32_t knob = 512 * 16;
+    int32_t knob = -1;
     uint32_t last_frame = 0;
     {
         uint32_t f = irq_save();
@@ -720,6 +720,8 @@ static void fm1_main(void)
             int32_t a = fm1_an.con || fm1_an.pend ? (int32_t)fm1_an.master : fm1_adc_read(FM1_ADC_MASTER);
 #endif
             if (a >= 0) {
+                if (knob < 0)
+                    knob = a * 16;                  /* primeira leitura: comeca no valor lido, sem rampa de boot */
                 knob += (a * 16 - knob) / 8;
                 master_pos = remote.master >= 0 ? (uint32_t)remote.master : (uint32_t)(knob / 4);
             }

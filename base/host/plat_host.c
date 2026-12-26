@@ -213,7 +213,10 @@ static void midi_counted(int port, int out, uint32_t pkt)
     if ((pkt >> 8 & 0xFFu) >= 0xF8u)             /* clock, start, stop, active sensing: not counted, no light */
         return;
     midi_n[port][out]++;
-    midi_t[port][out] = plat_ms() | 1u;
+    {
+        uint32_t t = plat_ms();                  /* (0: never; sem arredondar ms par para cima) */
+        midi_t[port][out] = t ? t : 1u;
+    }
 }
 uint32_t plat_midi_count(int port, int out) { return port >= 0 && port < NPORTS ? midi_n[port][!!out] : 0; }
 uint32_t plat_midi_ago(int port, int out)

@@ -101,6 +101,16 @@ static volatile uint32_t fm1_ms;  /* milliseconds since boot (TIMER4-based, TIME
 
 static uint8_t flash_ok;          /* JEDEC id matched at boot */
 static void audio_silence(void);
+/* apaga o bloco com as IRQs desligadas: o DMA nao pode renderizar uma metade entre o silenciar e o erase */
+static int erase_silent(uint32_t off)
+{
+    uint32_t took, f = irq_save();
+    int rc;
+    audio_silence();
+    rc = FL_FAR(fl_erase4k_ram)(off, &took);
+    irq_restore(f);
+    return rc;
+}
 static int st_read(uint32_t off, void *dst, uint32_t n)   /* 256-byte IRQ-off windows: audio keeps up */
 {
     uint8_t *d = dst;
@@ -118,11 +128,9 @@ static int st_read(uint32_t off, void *dst, uint32_t n)   /* 256-byte IRQ-off wi
 }
 static int st_erase(uint32_t off)
 {
-    uint32_t took;
     if (!FL_STORE_OK(off, 0x1000u))
         return -8;
-    audio_silence();
-    return fl_erase4k(off, &took);
+    return erase_silent(off);
 }
 static int st_prog(uint32_t off, const void *src, uint32_t n)
 {
@@ -133,9 +141,7 @@ static int st_prog(uint32_t off, const void *src, uint32_t n)
 #if BOARD_SMK37
 static int st_erase_stocktag(void)              /* the stock firmware's USRFLASH end marker: erased, never written */
 {
-    uint32_t took;
-    audio_silence();
-    return fl_erase4k(FL_STOCKTAG_LO, &took);
+    return erase_silent(FL_STOCKTAG_LO);
 }
 #define ST_IDLE() fm1_wdt_feed()  /* (storage.c: between the erases of a store take-over) */
 #endif
@@ -149,11 +155,9 @@ static void ota_idle(void) { fm1_wdt_feed(); }
 static int ota_in_area(uint32_t off, uint32_t n) { return FL_IN(off, n, OTA_AREA, OTA_AREA + OTA_AREA_LEN); }
 static int ota_erase(uint32_t off)
 {
-    uint32_t took;
     if (!ota_in_area(off, 0x1000u) || (off & 0xFFFu))
         return -8;
-    audio_silence();
-    return fl_erase4k(off, &took);
+    return erase_silent(off);
 }
 static int ota_prog(uint32_t off, const void *p, uint32_t n)
 {

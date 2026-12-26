@@ -1649,13 +1649,14 @@ static void apply_eq(void)                   /* changed() chama apply(), que pas
     changed();
     ui.knobs = 1;
 }
+static uint32_t nz_time(uint32_t t) { return t ? t : 1u; }   /* 0 never: sem arredondar ms par para cima */
 /* a tela mostra uma fileira de knobs: a fixa (FADER BANK escolhe: 1 a 4, ou 5 a 8 com o botao aceso) ou, por PG_MS
  * depois do ultimo movimento, a outra, quando um knob dela e mexido */
 #define PG_MS 8000u
 static void pg(int p)
 {
     ui.page = (uint8_t)p;
-    ui.page_t = p != ui.fix58 ? plat_ms() | 1u : 0u;
+    ui.page_t = p != ui.fix58 ? nz_time(plat_ms()) : 0u;
     ui.knobs = 1;
 }
 static void step(uint8_t *v, int e)
@@ -2108,7 +2109,7 @@ static void input_esc(uint32_t btn)          /* os quatro botoes */
             continue;
         }
         if (!t[i]) {
-            t[i] = plat_ms() | 1u, feito[i] = 0;
+            t[i] = nz_time(plat_ms()), feito[i] = 0;
             if (ui.menu == TELA[i]) {
                 menu_fecha();
                 feito[i] = 2;
@@ -2271,7 +2272,7 @@ static int held_3s(uint32_t down, uint32_t *t, uint8_t *done)   /* 1 uma vez, qu
         return 0;
     }
     if (!*t) {
-        *t = plat_ms() | 1u, *done = 0;
+        *t = nz_time(plat_ms()), *done = 0;
         return 0;
     }
     if (!*done && plat_ms() - *t >= 3000u) {
@@ -2560,7 +2561,7 @@ static void input_fm1(void)
             app_say("BLUETOOTH", "SEGURE 1 SEGUNDO");
         pt_t = pt_done = 0;
     } else if (!pt_t) {
-        pt_t = plat_ms() | 1u;
+        pt_t = nz_time(plat_ms());
     } else if (!pt_done && plat_ms() - pt_t >= 1000u) {
         pt_done = 1;
         ui.menu = ui.mdraw = ui.mpag = 1, ui.mfecha = 0, ui.hold_k = -1;
@@ -2756,7 +2757,7 @@ static uint32_t input_bt(uint32_t btn)
     int e;
     if (btn & bt) {
         if (!t) {
-            t = plat_ms() | 1u, feito = 0;
+            t = nz_time(plat_ms()), feito = 0;
             if (!set.ctrl)
                 feito = 1, app_say("BLUETOOTH", "APERTE PATCH ANTES");
         } else if (!feito && set.ctrl && plat_ms() - t >= BT_SEGURA) {
@@ -2956,7 +2957,7 @@ static void input(void)
         }
     if (!pv && (sb & (1u << SB_LEFT | 1u << SB_RIGHT)) == (1u << SB_LEFT | 1u << SB_RIGHT)) {   /* as duas setas 3 s: o timbre volta ao de fabrica */
         if (!ui.rst_t)
-            ui.rst_t = plat_ms() | 1u, ui.rst_done = 0;
+            ui.rst_t = nz_time(plat_ms()), ui.rst_done = 0;
         else if (!ui.rst_done && plat_ms() - ui.rst_t >= 3000u) {
             ui.rst_done = 1;
             slot_reset();
@@ -3022,7 +3023,7 @@ static void input(void)
         if (d <= -24 || d >= 24) {
             ui.pot_k = v;
             if (ui.page && ui.page_t)
-                ui.page_t = plat_ms() | 1u;
+                ui.page_t = nz_time(plat_ms());
         }
         d = v - ui.pot;
         if (d <= -48 || d >= 48) {
@@ -3034,8 +3035,8 @@ static void input(void)
             } else {
                 set.rsize = (uint8_t)(v >= 4000 ? 100 : v <= 96 ? 0 : v * 100 / 4096);
                 changed();
-                pg(1);
                 if (!ui.page) say_n("SALA DO REVERB", set.rsize, 0);
+                pg(1);
             }
         }
     }
@@ -3052,15 +3053,15 @@ static void input(void)
     if ((e = plat_enc(EN_SELECT))) {         /* K6: o toque */
         set.curve = (uint8_t)clamp(set.curve + (e > 0 ? 1 : -1), 0, 3);
         changed();
-        pg(1);
         if (!ui.page) app_say("VELOCITY", CURVA[set.curve]);
+        pg(1);
     }
     if ((e = plat_enc(EN_ALGO))) {           /* K7: o tom, em semitons (vale para as proximas notas) */
         set.transp = (int8_t)clamp(set.transp + (e > 0 ? 1 : -1), -12, 12);
         changed();
         ui.head = 1;
-        pg(1);
         if (!ui.page) say_n("TOM", set.transp, 1);
+        pg(1);
     }
     if ((e = plat_enc(EN_PRESET))) {         /* K8: o volume geral */
         step(&set.master, e);
