@@ -1,0 +1,37 @@
+wait 400
+expect ctrl 0
+leds
+tap HOME
+wait 100
+expect ctrl 1
+leds
+press HOME
+wait 60
+expect ctrl 0
+leds
+release HOME
+wait 60
+leds
+press HOME
+wait 60
+leds
+release HOME
+wait 60
+tap GLO
+wait 100
+leds
+tap GLO
+wait 4000
+reboot
+wait 400
+expect ctrl 1
+leds
+tap HOME
+wait 4000
+reboot
+wait 400
+expect ctrl 0
+leds
+tap GLO
+wait 100
+leds

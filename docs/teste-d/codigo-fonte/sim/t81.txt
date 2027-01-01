@@ -1,0 +1,72 @@
+# o volume na troca: o timbre 1 entra onde o fader 1 esta e o layer, onde o fader 2 esta; o pad com ajuste salvo tambem
+wait 300
+fader 0 127
+fader 1 127
+wait 100
+fader 0 38
+fader 1 25
+wait 100
+expect lmain 29
+expect llayer 19
+tappad 2 90
+wait 200
+expect main 2
+expect lmain 29
+tappad 9 90
+wait 200
+expect layer 1
+expect llayer 19
+# mexido no modo controlador: na volta, a troca usa onde ele esta
+tap HOME
+wait 200
+fader 1 64
+fader 0 100
+wait 200
+tap HOME
+wait 200
+tappad 10 90
+wait 100
+tappad 11 90
+wait 200
+expect layer 3
+expect llayer 50
+tappad 4 90
+wait 200
+expect main 4
+expect lmain 78
+# pad com ajuste salvo ou sem: vale o fader. Fader no zero avisa na tela
+pad 4 down
+wait 3500
+pad 4 up
+wait 200
+fader 0 20
+wait 200
+tappad 5 90
+wait 200
+expect lmain 15
+tappad 4 90
+wait 200
+expect has 16
+expect main 4
+expect lmain 15
+# layer com o fader no zero
+fader 1 0
+wait 200
+tappad 14 90
+wait 100
+expect layer 6
+expect llayer 0
+shot t81_zero.png
+# troca de lugar: o layer vira principal
+fader 1 90
+wait 100
+tappad 6 90
+wait 200
+expect main 6
+expect lmain 15
+# ligar de novo nao muda nada; a troca seguinte ja usa o fader
+wait 5000
+reboot
+wait 500
+expect main 6
+expect lmain 15

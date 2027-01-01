@@ -1,0 +1,18 @@
+# FM-1, tudo do pendrive: o timbre mudo VAZIO em todas as teclas; ao ligar, procura o pendrive sozinho
+wait 300
+key b1 down
+wait 1200
+key b1 up
+wait 400
+expect pen 1
+tap SAVE
+wait 700
+expect som_st 4
+expect som_pad 0
+tap GLO
+wait 4000
+reboot
+wait 4500
+expect pen_est 7
+expect som_st 4
+expect som_pad 0

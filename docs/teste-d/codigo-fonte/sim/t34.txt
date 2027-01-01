@@ -1,0 +1,36 @@
+# volume ao trocar de timbre: sem nada salvo, o do fader, com ou sem ajuste salvo (01/01/2027; antes, o de fabrica); e os ajustes guardados sao do timbre, nao do pad
+master 3600
+wait 300
+expect lmain 85
+fader 0 100
+wait 100
+fader 0 0
+wait 200
+expect lmain 0
+pad 0 down
+wait 3500
+pad 0 up
+wait 300
+expect has 1
+fader 0 60
+wait 300
+tappad 1
+wait 300
+expect lmain 47
+tappad 0
+wait 300
+expect lmain 47
+tappad 2
+wait 300
+expect lmain 47
+tappad 0
+wait 5000
+reboot
+wait 500
+expect has 1
+expect lmain 47
+expect outro_timbre 1
+reboot
+wait 500
+expect has 0
+expect lmain 85

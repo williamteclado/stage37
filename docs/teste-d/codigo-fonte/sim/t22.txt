@@ -1,0 +1,81 @@
+# a fileira de knobs na tela: girar um da outra fileira mostra ela por 5 s (01/01/2027), contados do ultimo movimento; o FADER BANK fixa
+wait 500
+expect page 0
+turn PRESET 2
+wait 100
+expect page 1
+shot t22_k8.png
+wait 4500
+expect page 1
+# continuou girando: conta de novo
+turn PRESET 1
+wait 4500
+expect page 1
+wait 900
+expect page 0
+turn SELECT 1
+wait 100
+expect page 1
+# um knob de 1 a 4 traz a fileira dele na hora
+turn K1 1
+wait 100
+expect page 0
+wait 6000
+expect page 0
+# K7 e K5
+turn ALGO -1
+wait 100
+expect page 1
+wait 5200
+expect page 0
+master 2000
+wait 200
+master 2100
+wait 200
+expect page 1
+wait 5200
+expect page 0
+# K5 parado, com a leitura tremendo pouco: nao mexe na tela
+master 2130
+wait 300
+expect page 0
+master 2085
+wait 300
+expect page 0
+# fixa em 5 a 8: os de 1 a 4 aparecem por 5 s
+tap FADER_BANK
+wait 100
+expect page 1
+wait 9000
+expect page 1
+turn K1 3
+wait 100
+expect page 0
+wait 4500
+expect page 0
+wait 900
+expect page 1
+turn PRESET -1
+wait 9000
+expect page 1
+tap KNOB_BANK
+wait 100
+expect edit 1
+expect page 1
+# solta: volta a 1 a 4; no banco B (equalizador) tambem aparece e some
+tap FADER_BANK
+wait 100
+expect page 0
+turn ALGO 1
+wait 100
+expect page 1
+wait 5200
+expect page 0
+# na tela FX o K8 tambem diz o valor
+tap KNOB_BANK
+tap FX
+wait 200
+expect fz 1
+turn PRESET -2
+wait 100
+shot t22_fx.png

@@ -1,0 +1,74 @@
+# tudo do pendrive: todos os pads com o timbre mudo VAZIO (banco_teste_vazio.js). O teclado procura o pendrive sozinho ao ligar
+wait 500
+expect main 0
+expect pen_est 0
+peakreset
+keybed 0 down 100
+wait 300
+keybed 0 up
+wait 200
+expect voices 0
+expect peak_db_max -90
+# sem timbre guardado em nenhum pad, a porta nao sai do computador
+wait 3500
+expect pen_est 0
+tap SEQ
+wait 400
+tap PLAY
+wait 500
+expect som_pad 0
+expect som_st 4
+tappad 2
+wait 200
+tap RIGHT
+tap PLAY
+wait 500
+expect som_pad 2
+expect som 1
+tap SEQ
+wait 200
+peakreset
+keybed 0 down 100
+wait 300
+expect som_vivas 1
+expect peak_db_min -60
+keybed 0 up
+wait 4000
+# desliga e liga: sem SEQ, o timbre do pad volta sozinho
+reboot
+wait 300
+expect main 2
+wait 3800
+expect pen_est 7
+expect som_st 4
+expect som_pad 2
+keybed 0 down 100
+wait 200
+expect som_vivas 1
+keybed 0 up
+wait 300
+tappad 0
+wait 500
+expect som_pad 0
+expect som_st 4
+# o controlador devolve a porta; na volta aos timbres ele procura de novo
+tap HOME
+wait 500
+expect ctrl 1
+expect pen_est 0
+tap HOME
+wait 800
+expect ctrl 0
+expect pen_est 7
+expect som_st 4
+expect som_pad 0
+# um pad sem timbre do pendrive fica mudo, e nada trava
+tappad 5
+wait 300
+keybed 0 down 100
+wait 200
+expect som_vivas 0
+keybed 0 up
+wait 200
+tap SEQ
+wait 300

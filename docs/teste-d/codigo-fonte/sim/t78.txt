@@ -1,0 +1,93 @@
+wait 300
+expect main 0
+expect padmin 3
+tappad 6 2
+wait 200
+expect main 0
+tappad 6 3
+wait 200
+expect main 6
+tappad 0 1
+wait 100
+tappad 0 2
+wait 100
+expect main 6
+tappad 9 2
+wait 200
+expect layer 255
+tappad 9 50
+wait 200
+expect layer 1
+tappad 9 2
+wait 200
+expect layer 1
+tappad 9 50
+wait 200
+expect layer 255
+tappad 0 40
+wait 200
+expect main 0
+tap GLO
+wait 100
+expect menu 1
+tap RIGHT
+wait 50
+expect mpag 1
+tap RIGHT
+wait 50
+expect mpag 2
+expect leitoques 0
+tappad 6 1
+wait 100
+expect menu 1
+expect main 0
+expect leitoques 1
+expect leiforca 1
+tappad 6 90
+wait 100
+expect menu 1
+expect main 0
+expect leitoques 2
+expect leiforca 90
+turn K1 5
+wait 50
+expect padmin 8
+turn K2 3
+turn K3 3
+wait 50
+tap RIGHT
+wait 50
+expect mpag 2
+tap LEFT
+wait 50
+expect mpag 1
+tap GLO
+wait 200
+expect menu 0
+tappad 6 7
+wait 200
+expect main 0
+tappad 6 8
+wait 200
+expect main 6
+expect pc_fora 0
+wait 4000
+reboot
+wait 400
+expect padmin 8
+expect main 6
+expect pc_fora 0
+tap GLO
+wait 100
+tap RIGHT
+wait 50
+tap RIGHT
+wait 50
+turn K1 -30
+wait 50
+expect padmin 1
+tap GLO
+wait 200
+tappad 0 1
+wait 200
+expect main 0

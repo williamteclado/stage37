@@ -1,0 +1,66 @@
+# dois teclados separados: na troca de timbre de cada lado vale o fader daquele lado (1 e 2 daqui; 3 e 4 do outro)
+wait 300
+tap SEQ
+wait 400
+expect dois 1
+tap SEQ
+wait 200
+# os quatro faders mudam de lugar no controlador: nada muda ate a troca
+fader 0 0
+fader 1 0
+fader 2 0
+fader 3 0
+wait 100
+tap HOME
+wait 200
+expect ctrl 1
+fader 0 38
+fader 1 51
+fader 2 64
+fader 3 90
+wait 200
+tap HOME
+wait 400
+expect ctrl 0
+tap SEQ
+wait 600
+expect dois 1
+tap SEQ
+wait 200
+# o timbre daqui: fader 1
+tappad 1
+wait 100
+expect lado 0
+expect main 1
+expect lmain 29
+# o do outro: fader 3; o daqui nao mexe
+tappad 11
+wait 100
+expect lado 1
+expect main 3
+expect lmain 50
+tap LEFT
+wait 100
+expect lado 0
+expect lmain 29
+# layer daqui: dois pads de cima juntos: fader 2
+pad 1 down
+wait 100
+pad 2 down
+wait 100
+pad 2 up
+pad 1 up
+wait 100
+expect layer 2
+expect llayer 40
+# layer do outro: fader 4
+pad 11 down
+wait 100
+pad 12 down
+wait 100
+pad 12 up
+pad 11 up
+wait 100
+expect lado 1
+expect layer 4
+expect llayer 70
