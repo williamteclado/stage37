@@ -338,6 +338,8 @@
   .cfitem.destaque { border:2px solid var(--alerta); border-radius:10px; padding:14px; margin-top:4px; font-weight:700; color:var(--branco); }
   .cfitem.destaque b { color:var(--alerta); }
   .cfbtns { margin-top:18px; }
+  .mnbox { border-color:var(--verde); } .mnbox h3 { color:var(--branco); } .mnbox p { margin:10px 0 0; } .mnbox #mnbaixa { color:var(--branco); } .mnbox #mnbaixa.forte { color:#04130a; }
+  @media (max-width:560px) { .mnbox .cfbtns { flex-direction:column-reverse; align-items:stretch; } .mnbox .cfbtns > * { width:100%; margin:0; text-align:center; } }
   .imp { gap:16px; }
   .imp > div { padding:22px; border:1px solid var(--linha); border-radius:16px; }
   .imp b { font-size:18px; }
@@ -1567,6 +1569,15 @@ exit</pre>
     <div class="linha cfbtns"><button id="cfno">Cancelar</button><button id="cfyes" class="forte" disabled>Instalar</button></div>
   </div>
 </div>
+<div id="mnl" class="ovl" hidden>
+  <div class="cfbox mnbox" role="dialog" aria-modal="true" aria-labelledby="mntit">
+    <h3 id="mntit">Falta um passo: o manual</h3>
+    <p id="mnq"></p>
+    <p class="sosmk">Ele explica para que serve cada botão, pad, knob e fader. Ficou com dúvida? Procure nele primeiro.</p><p class="sofm1">Ele explica para que serve cada botão, knob e tecla do FM-1. Ficou com dúvida? Procure nele primeiro.</p>
+    <p class="sub" id="mnok" role="status" hidden></p>
+    <div class="linha cfbtns"><button id="mncopia" hidden>Não abriu? Copiar o endereço</button><button id="mnfim" disabled>Concluir</button><a class="botao forte" id="mnbaixa" href="#manual"></a></div>
+  </div>
+</div>
 <div id="msg"></div>
 <script src="piano.js?v=d4e59d"></script>
 <script src="piano_compacto.js?v=1541"></script>
@@ -1582,7 +1593,7 @@ exit</pre>
 <script src="motor.js?v=1510"></script>
 <script src="painel_fm1.js?v=4e2712"></script>
 <script src="samples_padrao.js?v=2"></script>
-<script src="app.js?v=0d1b10"></script>
+<script src="app.js?v=35d590"></script>
 <script src="editor.js?v=1"></script>
 <script src="samples.js?v=a53696"></script>
 <script src="busca.js?v=41a1ea"></script>
@@ -1591,6 +1602,6 @@ exit</pre>
 <script src="pendrive_som.js?v=3"></script>
 <script src="pendrive.js?v=3ba363"></script>
 <script src="video.js?v=1"></script>
-<script src="idioma.js?v=01e5e2"></script>
+<script src="idioma.js?v=d12fb5"></script>
 </body>
 </html>

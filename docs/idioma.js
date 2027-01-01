@@ -9,6 +9,19 @@
 (function () {
   'use strict';
   const EN = {
+"O Stage 37 já está instalado. Agora abra o manual para concluir.": "Stage 37 is installed. Now open the manual to finish.",
+"O arquivo do Stage 37 já foi baixado. Agora abra também o manual para concluir.": "The Stage 37 file has been downloaded. Now open the manual too, to finish.",
+"Falta um passo: o manual": "One step left: the manual",
+"Ele explica para que serve cada botão, pad, knob e fader. Ficou com dúvida? Procure nele primeiro.": "It explains what every button, pad, knob and fader does. Got a question? Look there first.",
+"Ele explica para que serve cada botão, knob e tecla do FM-1. Ficou com dúvida? Procure nele primeiro.": "It explains what every button, knob and key on the FM-1 does. Got a question? Look there first.",
+"O Stage 37 já está instalado. Agora baixe o manual para concluir.": "Stage 37 is installed. Now download the manual to finish.",
+"O arquivo do Stage 37 já foi baixado. Agora baixe também o manual para concluir.": "The Stage 37 file has been downloaded. Now download the manual too, to finish.",
+"Baixar o manual (PDF)": "Download the manual (PDF)",
+"Abrir o manual": "Open the manual",
+"Concluir": "Finish",
+"Não abriu? Copiar o endereço": "Didn't open? Copy the link",
+"O manual abre em outra página. Toque em Compartilhar para guardar no aparelho.": "The manual opens on another page. Tap Share to save it to your device.",
+"O manual foi para a pasta de downloads. Abra e dê uma lida antes de tocar.": "The manual is in your downloads folder. Open it and have a read before you play.",
 "No FM-1 o pendrive é novo e só foi testado no simulador, nunca num aparelho de verdade. Se você testar, conte como foi.": "On the FM-1 the flash drive is new and has only been tested in the simulator, never on a real unit. If you try it, <a href=\"#feedback\">tell me how it went</a>.",
 "Segurar 1 segundo abre a tela do pendrive.": "Hold for 1 second to open the flash drive screen.",
 "Volume da música. O MASTER continua sendo o volume geral.": "Song volume. MASTER is still the main volume.",

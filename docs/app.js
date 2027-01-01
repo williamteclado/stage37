@@ -1076,9 +1076,9 @@
         if (situacao(ota.id).tipo !== 'ota-nosso') { sai(SIT['ota-mvave'](situacao(ota.id))[1] + ' Nada foi enviado.'); return; }
         ok = await up.resume(img, step, PROD);
       } else await up.install(img, PROD, step);
-      if (ok) { barra(100); st('Pronto! O teclado reiniciou com o Stage 37.'); titulo('Pronto'); enviou(); } else { st(ERRO.stopped); titulo('A instalação parou'); }
+      if (ok) { barra(100); st('Pronto! O teclado reiniciou com o Stage 37.'); titulo('Pronto'); enviou(); pedeManual('O Stage 37 já está instalado. Agora baixe o manual para concluir.'); } else { st(ERRO.stopped); titulo('A instalação parou'); }
     } catch (e) {
-      if (e && e.code === 'mismatch') { barra(100); st('Instalado. O teclado respondeu como ' + e.detail + '.'); titulo('Instalado'); enviou(); }
+      if (e && e.code === 'mismatch') { barra(100); st('Instalado. O teclado respondeu como ' + e.detail + '.'); titulo('Instalado'); enviou(); pedeManual('O Stage 37 já está instalado. Agora baixe o manual para concluir.'); }
       else { st((e && e.code === 'notfound' ? naoAchei(midi) : e && ERRO[e.code]) || ('Não deu certo: ' + (e && e.message))); titulo('A instalação parou'); }
     }
     sai();
@@ -1236,6 +1236,32 @@
   }
   $('ofinst').onclick = () => instalarOficial('of');
   $('voinst').onclick = () => instalarOficial('vo');
+  /* o manual, no fim da instalacao: a janela so fecha depois que a pessoa toca em baixar. Uma vez por manual em cada
+   * navegador; quem fecha o site sem baixar encontra a janela de novo na volta. No FM-1, que nao tem PDF, abre a aba Manual */
+  function pedeManual(t) {
+    const pdf = document.querySelectorAll('#manualpdf a'), box = $('mnl'), baixa = $('mnbaixa'), fim = $('mnfim'), ok = $('mnok'), copia = $('mncopia');
+    if (pdf.length < 2) return;
+    const en = window.STAGE37_IDIOMA && window.STAGE37_IDIOMA.get() === 'en', fm = FM1(), chave = (fm ? 'fm1 ' : '') + pdf[0].getAttribute('href');
+    try { if (localStorage.getItem('stage37.manual') === chave) return; localStorage.setItem('stage37.manualfalta', t); } catch (e) { /* sem registro: pede a cada instalacao */ }
+    const url = pdf[en ? 1 : 0].href;
+    $('mnq').textContent = fm ? t.replace('baixe', 'abra') : t; ok.hidden = copia.hidden = true; fim.disabled = true; fim.classList.remove('forte'); baixa.classList.add('forte');
+    baixa.textContent = fm ? 'Abrir o manual' : 'Baixar o manual (PDF)';
+    baixa.href = fm ? '#manual' : url;
+    /* no iPhone e no iPad o PDF abre em outra pagina: o aplicativo nao baixa direto */
+    if (fm) { baixa.removeAttribute('download'); baixa.removeAttribute('target'); } else if (iOS) { baixa.removeAttribute('download'); baixa.target = '_blank'; baixa.rel = 'noopener'; } else { baixa.setAttribute('download', ''); baixa.removeAttribute('target'); }
+    const fecha = () => { box.hidden = true; };
+    baixa.onclick = () => {
+      try { localStorage.setItem('stage37.manual', chave); localStorage.removeItem('stage37.manualfalta'); } catch (e) { /* */ }
+      if (fm) { fecha(); return; }
+      ok.textContent = iOS ? 'O manual abre em outra página. Toque em Compartilhar para guardar no aparelho.' : 'O manual foi para a pasta de downloads. Abra e dê uma lida antes de tocar.';
+      ok.hidden = false; copia.hidden = false; copia.textContent = 'Não abriu? Copiar o endereço';
+      fim.disabled = false; fim.classList.add('forte'); baixa.classList.remove('forte');
+    };
+    copia.onclick = () => { const sim = () => { copia.textContent = 'Endereço copiado'; }, nao = () => { copia.textContent = url; }; if (navigator.clipboard) navigator.clipboard.writeText(url).then(sim, nao); else nao(); };
+    fim.onclick = fecha;
+    box.hidden = false; baixa.focus();
+  }
+  addEventListener('load', () => { let t = null; try { t = localStorage.getItem('stage37.manualfalta'); } catch (e) { /* */ } if (t) pedeManual(t); });
   const enviou = () => { try { localStorage.setItem('stage37.enviado', JSON.stringify({ quando: Date.now(), cfg: JSON.stringify(cfgDe()) })); } catch (e) { /* */ } if (typeof noTeclado === 'function') noTeclado(); };
   $('instalar').onclick = instalar;
   $('enviofecha').onclick = () => { if (!gravando) $('envio').classList.remove('on'); };
@@ -1250,6 +1276,7 @@
       a.download = 'stage37 v1.3.0-beta10 ' + md.nome + ' - ' + nome + '.fwsc';
       a.click();
       msg(`Firmware do ${md.nome} pronto (${Math.round(pkg.length / 1024)} KB, variante ${v}). Grave com o M-Flasher, depois do backup.`, 8000);
+      pedeManual('O arquivo do Stage 37 já foi baixado. Agora baixe também o manual para concluir.');
     } catch (e) {
       msg('Não consegui montar o firmware: ' + e.message, 9000);
     }
