@@ -612,7 +612,7 @@
     const media = zones.reduce((s, z) => s + Math.log(z.g), 0) / zones.length;
     const ganho = Math.max(1, Math.min(2, Math.max(...zones.map((z) => z.gain)) / Math.max(...zones.map((z) => z.gain / z.g)) * Math.exp(-media)));
     const p = sf.phdr[pi];
-    return { name: limpa(p.name), sub: ('SF2: ' + p.name).slice(0, 23), type: T.SAMPLE, icon: 5, fx: FX.NONE, cat: 'Seus timbres', info: zones,
+    return { name: limpa(p.name), sub: ((sf.tipo || 'SF2') + ': ' + p.name).slice(0, 23), type: T.SAMPLE, icon: 5, fx: FX.NONE, cat: 'Seus timbres', info: zones,
       data: sampleBlob(zones, { ganho, attack: tc(pick[0].attack, 0.001, 2), release: cai ? tc(pick[0].release, 0.3, 4) / 9 : tc(pick[0].release, 0.3, 20) / 9, velsens: 0.7, damp: cai ? 0.6 : 0,
         floor: cai ? Math.max(0, ...zones.map((z) => z.floor || 0)) : 0 }) };
   }

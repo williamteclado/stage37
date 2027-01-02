@@ -361,16 +361,47 @@
     for (const p of sf.presets) {
       if (!p.name.toLowerCase().includes(q)) continue;
       const o = document.createElement('option');
-      o.value = p.i; o.textContent = String(p.bank).padStart(3, '0') + ':' + String(p.preset).padStart(3, '0') + '  ' + p.name;
+      o.value = p.i; o.textContent = sf.tipo === 'NKI' ? p.name : String(p.bank).padStart(3, '0') + ':' + String(p.preset).padStart(3, '0') + '  ' + p.name;
       L.appendChild(o);
     }
     if (L.options.length) L.selectedIndex = 0;
   }
   async function abriu(e) {
-    const f = e.target.files[0];
+    const fs = [...e.target.files], N = window.Nki, f = (N && fs.find(N.ehNki)) || fs[0];
     if (!f) return;
-    sf = null; $('pensf2').hidden = true;
+    sf = null; $('pensf2').hidden = true; $('pensfnki').innerHTML = '';
     diz(T(`Lendo ${f.name}…`, `Reading ${f.name}…`));
+    if (N && N.ehAudio(f)) {                       /* samples soltos */
+      try {
+        sf = await N.deAudios(fs, (x) => { diz(T(`Lendo os samples: ${Math.round(x * 100)}%`, `Reading the samples: ${Math.round(x * 100)}%`)); return new Promise((ok) => setTimeout(ok)); });
+        const n = sf.samples.length, r = sf.ruins.length;
+        $('pensfbusca').value = ''; lista();
+        $('pensf2').hidden = false;
+        N.notas($('pensfnki'), sf);
+        diz(T(`${n} ${n > 1 ? 'samples abertos' : 'sample aberto'}. Confira as notas e toque em Fazer o arquivo.`, `${n} ${n > 1 ? 'samples' : 'sample'} open. Check the notes and press Make the file.`) + (r ? T(` Não consegui ler ${r}: ${sf.ruins[0]}.`, ` Couldn't read ${r}: ${sf.ruins[0]}.`) : ''));
+        mostra($('pensftxt'));
+      } catch (err) { sf = null; diz(T('Não consegui abrir os samples: ', "Couldn't open the samples: ") + (err.cod ? err.message : T('arquivo danificado ou grande demais', 'damaged or too large file')) + '.'); }
+      e.target.value = '';
+      return;
+    }
+    if (N && N.ehNki(f)) {                         /* timbre do Kontakt: as gravacoes podem estar fora do arquivo */
+      try {
+        const k = await N.escolhidos(fs);
+        diz('');
+        N.pede($('pensfnki'), k, (falta) => {
+          sf = k;
+          $('pensfbusca').value = '';
+          lista();
+          $('pensf2').hidden = false;
+          diz((k.presets.length > 1 ? T(`${f.name} aberto. O primeiro da lista é o timbre inteiro; os outros são as partes dele. Escolha e toque em Fazer o arquivo.`, `${f.name} is open. The first one on the list is the whole sound; the others are its parts. Choose one and press Make the file.`)
+            : T(`${f.name} aberto. Toque em Fazer o arquivo.`, `${f.name} is open. Press Make the file.`)) + N.resta(falta));
+          mostra($('pensftxt'));
+        });
+        if (!sf) mostra($('pensfnki'));
+      } catch (err) { diz(T(`Não consegui abrir ${f.name}: `, `Couldn't open ${f.name}: `) + (err.cod ? err.message : T('o arquivo está danificado ou é grande demais para este aparelho', 'the file is damaged or too large for this device')) + '.'); }
+      e.target.value = '';
+      return;
+    }
     try {
       sf = window.Banco.sf2Parse(await f.arrayBuffer());
       $('pensfbusca').value = '';
@@ -390,7 +421,9 @@
     if (v === '') { fez(T('Escolha um timbre da lista.', 'Choose a sound from the list.')); return; }
     fazendo = true; $('pensfaz').disabled = true;
     try {
-      const r = await window.PendriveSom.sf2(sf, +v, {}, (x) => { fez(T(`Fazendo o arquivo: ${Math.round(x * 100)}%`, `Making the file: ${Math.round(x * 100)}%`)); return new Promise((ok) => setTimeout(ok)); });
+      let qual = sf, i = +v;
+      if (sf.tipo === 'NKI') { const k = await sf.prepara(i, 'pen', (x) => { fez(T(`Lendo as gravações: ${Math.round(x * 100)}%`, `Reading the recordings: ${Math.round(x * 100)}%`)); return new Promise((ok) => setTimeout(ok)); }); qual = k.sf; i = k.i; }
+      const r = await window.PendriveSom.sf2(qual, i, {}, (x) => { fez(T(`Fazendo o arquivo: ${Math.round(x * 100)}%`, `Making the file: ${Math.round(x * 100)}%`)); return new Promise((ok) => setTimeout(ok)); });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([r.dados], { type: 'application/octet-stream' }));
       a.download = nomeCurto(r.nome, '.s37');

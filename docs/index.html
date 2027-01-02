@@ -629,10 +629,13 @@
       <input type="file" id="f_syx" accept=".syx,.SYX">
     </div>
     <div>
-      <b>SoundFont (.sf2)</b>
+      <b>SoundFont (.sf2), Kontakt (.nki) e samples</b>
       <p class="sub">O site encolhe o timbre para caber no teclado. Órgãos, pads, cordas e sintetizadores ficam bons. Ele também tira o silêncio do começo das notas e acerta o volume das gravações em estéreo.</p>
-      <input type="file" id="f_sf2" accept=".sf2,.SF2">
+      <p class="sub">Do Kontakt vêm as gravações, as notas, as forças de toque e o volume. Scripts, efeitos e filtros do Kontakt não vêm, e biblioteca protegida (.nkx) não abre.</p>
+      <p class="sub">Dá para usar samples também: escolha um ou vários áudios do mesmo instrumento (WAV, AIFF, NCW ou MP3). O site descobre a nota de cada um, e você confere antes de converter.</p>
+      <input type="file" id="f_sf2" multiple accept=".sf2,.SF2,.nki,.NKI,.ncw,.aif,.aiff,audio/*">
       <p class="sub"><a href="https://drive.google.com/drive/folders/1o4dq_DZgNuYoHNfDuKe5i7Mj4dvpbhy2" target="_blank" rel="noopener">Baixar SF2 gratuitos</a></p>
+      <div id="sf2nki"></div>
       <div id="sf2box">
         <input type="search" id="sf2busca" placeholder="Procurar timbre">
         <select id="sf2lista" size="7"></select>
@@ -652,10 +655,11 @@
     <div>
       <b>Áudio (.wav, .mp3)</b>
       <p class="sub">Uma nota gravada vira um timbre. O site descobre a nota e cria a repetição do som.</p>
+      <p class="sub">Tem várias notas gravadas do mesmo instrumento? Escolha todas de uma vez.</p>
       <label class="sub">Tamanho: <b id="aukbt">40 KB</b><br><input type="range" id="aukb" min="10" max="150" value="40" style="width:100%"></label>
       <div class="sub">Controle a cauda do timbre:</div>
       <div class="tam fim" id="aufim"><button data-t="0" class="on">Normal</button><button data-t="0.06">Média</button><button data-t="0.025">Curta</button></div>
-      <input type="file" id="f_au" accept="audio/*,.wav,.mp3,.flac,.ogg">
+      <input type="file" id="f_au" multiple accept="audio/*,.wav,.mp3,.flac,.ogg,.aif,.aiff,.ncw">
     </div>
   </div>
 
@@ -959,15 +963,18 @@
       </div>
     </details>
     <details class="dobra topico" id="pensom">
-      <summary><span class="tt"><span class="tit">Tocar timbres do pendrive</span><small class="res">Converter um SF2 ou baixar um piano pronto (em teste)</small></span></summary>
+      <summary><span class="tt"><span class="tit">Tocar timbres do pendrive</span><small class="res">Converter SF2, NKI ou samples, ou baixar um piano pronto (em teste)</small></span></summary>
       <div class="dentro">
       <p class="sosmk sub">Um timbre grande, com gravações longas e mais de uma força de toque, fica no pendrive em vez de ocupar a memória do teclado. Ele toca no lugar do timbre do pad que estiver escolhido, com os mesmos knobs, efeitos e layer.</p>
       <p class="sofm1 sub">Um timbre grande, com gravações longas e mais de uma força de toque, fica no pendrive em vez de ocupar a memória do FM-1. Ele toca no lugar do timbre da tecla que estiver escolhida, com os mesmos knobs, efeitos e layer.</p>
-      <h4>Converter um SoundFont (.sf2)</h4>
+      <h4>Converter SoundFont (.sf2), Kontakt (.nki) ou samples</h4>
       <p class="sub">Escolha o arquivo, depois o timbre da lista. O site converte no seu aparelho, sem enviar nada para a internet, e baixa um arquivo .s37. Ele também tira o silêncio do começo das notas e acerta o volume das gravações em estéreo.</p>
-      <button type="button" class="escolhe forte" id="l_pensf2" data-arq="f_pensf2">Escolher o arquivo .sf2</button>
-      <input type="file" id="f_pensf2" hidden>
+      <p class="sub">Do Kontakt vêm as gravações, as notas, as forças de toque e o volume. Scripts, efeitos e filtros do Kontakt não vêm, e biblioteca protegida (.nkx) não abre.</p>
+      <p class="sub">Dá para usar samples também: escolha um ou vários áudios do mesmo instrumento (WAV, AIFF, NCW ou MP3). O site descobre a nota de cada um, e você confere antes de converter.</p>
+      <button type="button" class="escolhe forte" id="l_pensf2" data-arq="f_pensf2">Escolher o arquivo</button>
+      <input type="file" id="f_pensf2" multiple hidden>
       <div class="sub recado" id="pensftxt" role="status"></div>
+      <div id="pensfnki"></div>
       <div id="pensf2" hidden style="margin-top:14px">
         <input type="search" id="pensfbusca" placeholder="Procurar timbre">
         <select id="pensflista" size="7" style="width:100%;margin:8px 0"></select>
@@ -1587,21 +1594,22 @@ exit</pre>
 <script src="novos.js?v=c4a88b"></script>
 <script src="fmini.js?v=1322"></script>
 <script src="fm_fabrica.js?v=1"></script>
-<script src="banco.js?v=c5fee5"></script>
+<script src="banco.js?v=dc9b8f"></script>
 <script src="fwpkg.js?v=670ff3"></script>
 <script src="oficial.js?v=8d2e43"></script>
 <script src="motor.js?v=1510"></script>
 <script src="painel_fm1.js?v=4e2712"></script>
 <script src="samples_padrao.js?v=2"></script>
-<script src="app.js?v=35d590"></script>
+<script src="app.js?v=fcf935"></script>
 <script src="editor.js?v=1"></script>
-<script src="samples.js?v=a53696"></script>
+<script src="samples.js?v=0a7130"></script>
 <script src="busca.js?v=41a1ea"></script>
 <script src="guia.js?v=b2c74e"></script>
 <script src="midisuite.js?v=3"></script>
-<script src="pendrive_som.js?v=3"></script>
-<script src="pendrive.js?v=3ba363"></script>
+<script src="nki.js?v=ebe8a7"></script>
+<script src="pendrive_som.js?v=79887f"></script>
+<script src="pendrive.js?v=232e60"></script>
 <script src="video.js?v=1"></script>
-<script src="idioma.js?v=d12fb5"></script>
+<script src="idioma.js?v=7217c2"></script>
 </body>
 </html>

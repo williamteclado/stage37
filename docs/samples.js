@@ -51,11 +51,18 @@
     fonte[i] = { pcm: r.pcm, sr: r.sr, dur: r.pcm.length / r.sr, ini: 0, fim: r.pcm.length / r.sr, tipo: P.smp[i].tipo || '', q: P.smp[i].q || 1, volta: 1 };
     return fonte[i];
   }
+  async function solto(arq) {                      /* NCW (Kontakt) e AIFF, que o navegador nao abre: le aqui e passa para a taxa daqui */
+    const q = await window.Nki.audio(arq, 60, arq.name), C = window.OfflineAudioContext || window.webkitOfflineAudioContext, n = q.ch[0].length;
+    const c = new C(q.ch.length, Math.ceil(n * SR / q.sr), SR), b = c.createBuffer(q.ch.length, n, q.sr), f = c.createBufferSource();
+    q.ch.forEach((x, k) => b.getChannelData(k).set(x));
+    f.buffer = b; f.connect(c.destination); f.start();
+    return c.startRendering();
+  }
   async function importa(i, arq) {
     if (!arq) return;
     P.msg('Convertendo…', 60000);
     try {
-      const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, SR, SR), a = await ctx.decodeAudioData(await arq.arrayBuffer());
+      const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, SR, SR), a = /\.(ncw|aiff?)$/i.test(arq.name) && window.Nki ? await solto(arq) : await ctx.decodeAudioData(await arq.arrayBuffer());
       const n = Math.min(a.length, SR * 60), pcm = new Float32Array(n);
       for (let c = 0; c < a.numberOfChannels; c++) { const d = a.getChannelData(c); for (let k = 0; k < n; k++) pcm[k] += d[k] / a.numberOfChannels; }
       const tipo = novoTipo[i] || adivinha(arq.name) || 'STACK', T = TIPOS[tipo], [ini, fim] = pontas(pcm);
@@ -126,7 +133,7 @@
     ed.replaceChildren();
     const tipo = (t && t.tipo) || novoTipo[vez], chips = el('div', { className: 'tam' });
     for (const [n] of B.SPAD) { const b = el('button', { textContent: n, className: n === tipo ? 'on' : '' }); b.setAttribute('translate', 'no'); b.onclick = () => poeTipo(vez, n); chips.append(b); }
-    const arq = el('input', { type: 'file', accept: 'audio/*,.wav,.mp3,.flac,.ogg,.aif,.aiff', hidden: true }), i = vez;
+    const arq = el('input', { type: 'file', accept: 'audio/*,.wav,.mp3,.flac,.ogg,.aif,.aiff,.ncw', hidden: true }), i = vez;
     arq.onchange = () => importa(i, arq.files[0]);
     const pede = el('button', { className: t ? '' : 'forte', textContent: t ? 'Trocar o áudio' : 'Escolher o áudio' });
     pede.onclick = () => arq.click();

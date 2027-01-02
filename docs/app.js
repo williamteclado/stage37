@@ -766,11 +766,47 @@
   };
   function listaSf2() {
     const q = $('sf2busca').value.toLowerCase(), L = $('sf2lista');
-    L.innerHTML = sf2.presets.filter((p) => p.name.toLowerCase().includes(q)).map((p) => `<option value="${p.i}">${String(p.bank).padStart(3, '0')}:${String(p.preset).padStart(3, '0')}  ${p.name}</option>`).join('');
+    L.innerHTML = sf2.presets.filter((p) => p.name.toLowerCase().includes(q)).map((p) => `<option value="${p.i}">${sf2.tipo === 'NKI' ? '' : String(p.bank).padStart(3, '0') + ':' + String(p.preset).padStart(3, '0') + '  '}${p.name.replace(/[&<>]/g, (c) => '&#' + c.charCodeAt(0) + ';')}</option>`).join('');
+  }
+  async function abreSamples(fs) {                  /* um ou varios audios do mesmo instrumento, pelo mesmo caminho do SF2 */
+    $('sf2nki').innerHTML = '';
+    $('sf2box').style.display = 'none';
+    msg('Lendo os samples…', 60000);
+    try {
+      const k = await window.Nki.deAudios(fs, () => new Promise((ok) => setTimeout(ok)));
+      sf2 = k; sf2nome = k.nome;
+      $('sf2busca').value = '';
+      $('sf2box').style.display = 'block';
+      window.Nki.notas($('sf2nki'), k);
+      medeSf2(); listaSf2();
+      $('sf2lista').selectedIndex = 0;
+      msg(`${k.samples.length} samples abertos. Confira as notas, escolha o tamanho e clique em Converter.`, 7000);
+      $('sf2nki').scrollIntoView({ block: 'center' });
+    } catch (err) { msg('Não consegui ler: ' + (err.cod ? err.message : 'arquivo danificado ou grande demais'), 8000); }
   }
   $('f_sf2').onchange = async (e) => {
-    const f = e.target.files[0];
+    const fs = [...e.target.files], N = window.Nki, f = (N && fs.find(N.ehNki)) || fs[0];
     if (!f) return;
+    $('sf2nki').innerHTML = '';
+    if (N && N.ehAudio(f)) { await abreSamples(fs); return; }
+    if (N && N.ehNki(f)) {                         /* timbre do Kontakt: as gravacoes podem estar fora do arquivo */
+      $('sf2box').style.display = 'none';
+      msg('Lendo o timbre…', 60000);
+      try {
+        const k = await N.escolhidos(fs);
+        msg('');
+        N.pede($('sf2nki'), k, (falta) => {
+          sf2 = k; sf2nome = f.name;
+          $('sf2busca').value = '';
+          $('sf2box').style.display = 'block';
+          medeSf2();
+          listaSf2();
+          $('sf2lista').selectedIndex = 0;
+          msg(`${f.name} aberto. Escolha o tamanho e clique em Converter.` + N.resta(falta), 7000);
+        });
+      } catch (err) { msg('Não consegui ler: ' + (err.cod ? err.message : 'arquivo danificado ou grande demais'), 8000); }
+      return;
+    }
     msg('Lendo o SF2…', 60000);
     try {
       sf2 = B.sf2Parse(await f.arrayBuffer());
@@ -808,9 +844,10 @@
     const i = +$('sf2lista').value;
     if (!sf2 || !$('sf2lista').value) { msg('Escolha um timbre da lista.'); return; }
     msg('Convertendo…', 60000);
-    depois(() => {
+    depois(async () => {
       try {
-        const t = novo(B.comRelease(B.sf2Convert(sf2, i, +$('sf2kb').value, 2, fim('sf2am')), fim('sf2fim')));
+        const q = sf2.tipo === 'NKI' ? await sf2.prepara(i, 'pad') : { sf: sf2, i };
+        const t = novo(B.comRelease(B.sf2Convert(q.sf, q.i, +$('sf2kb').value, 2, fim('sf2am')), fim('sf2fim')));
         const z = t.info;
         msg(`${t.name}: ${kb(t)}, ${z.length} ${z.length > 1 ? 'regiões' : 'região'} (${[...new Set(z.map((x) => x.kind))].join(', ')}). Ouça antes de pôr ${FM1() ? 'na tecla' : 'no pad'}.`, 7000);
         escolher(t);
@@ -820,6 +857,7 @@
   $('f_au').onchange = async (e) => {
     const f = e.target.files[0];
     if (!f) return;
+    if (window.Nki && (e.target.files.length > 1 || /\.(ncw|aiff?)$/i.test(f.name))) { await abreSamples([...e.target.files]); return; }
     msg('Convertendo…', 60000);
     try {
       const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100), a = await ctx.decodeAudioData(await f.arrayBuffer());

@@ -315,7 +315,7 @@
     }
     const tc = (v, a, b) => Math.max(a, Math.min(b, Math.pow(2, v / 1200))), z0 = e.zonas[0].z, nome = o.nome || sf.phdr[pi].name;
     return { nome: B.limpa(nome), zonas: zonas.length, camadas: e.camadas,
-      dados: arquivo(nome, ('SF2: ' + sf.phdr[pi].name).slice(0, 23), zonas, { camadas: e.camadas, attack: tc(z0.attack, 0.001, 2), release: tc(z0.release, 0.3, 20) / 9, velsens: 0.7, floor: piso }) };
+      dados: arquivo(nome, ((sf.tipo || 'SF2') + ': ' + sf.phdr[pi].name).slice(0, 23), zonas, { camadas: e.camadas, attack: tc(z0.attack, 0.001, 2), release: tc(z0.release, 0.3, 20) / 9, velsens: 0.7, floor: piso }) };
   }
   const api = { csp1, fino, reamostra, gravacao, arquivo, escolhe, sf2, ZMAX };
   root.PendriveSom = api;
