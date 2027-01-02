@@ -886,7 +886,7 @@
   $('c_les').onchange = (e) => M.send('leslie', +e.target.value);
   /* o pacote de instalacao: a variante do firmware que os timbres pedem (com ou sem a peca do Rhodes e a do orgao)
    * e o banco colado depois dela; fwpkg.js monta no mesmo formato da fm1-base */
-  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=166'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
+  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=174'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
   const variante = () => { const r = pads.some((t) => t && t.type === B.T.RHODES), o = pads.some((t) => t && t.type === B.T.ORGAN); return r && o ? 'completo' : r ? 'sem-orgao' : o ? 'sem-rhodes' : 'basico'; };
   async function pacote() {
     const v = variante();
@@ -1332,7 +1332,7 @@
   /* sem nada no banco 2, o arquivo sai com 8 pads, igual ao de antes (abre tambem nas versoes antigas do site) */
   const nPads = () => (pads.slice(8).some(Boolean) || smp.some(Boolean) ? NP : 8);
   const cfgDe = () => ({ stage37: 1, nome: $('cfgnome').value.trim(), sel, cam, ctl: ctls[0].ctl, ...(ctls.length > 1 ? { ctls } : {}), cores: cores.slice(0, nPads()), 
-    pads: pads.slice(0, nPads()).map((t) => !t ? null : lib.includes(t) && !t.meu && t.cat !== 'Seus timbres' ? { id: t.id, cat: t.cat } : { name: t.name, sub: t.sub || '', cat: t.cat || '', type: t.type, icon: t.icon, fx: t.fx, ...(t.tone >= 0 ? { tone: t.tone } : {}), ...(t.rev >= 0 ? { rev: t.rev } : {}), b64: b64(t.data) }),
+    pads: pads.slice(0, nPads()).map((t) => !t ? null : lib.includes(t) && !t.meu && t.cat !== 'Seus timbres' ? { id: t.id, cat: t.cat } : { name: t.name, sub: t.sub || '', cat: t.cat || '', type: t.type, icon: t.icon, fx: t.fx, ...(t.tone >= 0 ? { tone: t.tone } : {}), ...(t.rev >= 0 ? { rev: t.rev } : {}), ...(t.chr >= 0 ? { chr: t.chr } : {}), ...(t.chd >= 0 ? { chd: t.chd } : {}), b64: b64(t.data) }),
     ...(smp.some(Boolean) ? { samples: smp.map((t) => t && { name: t.name, tipo: t.tipo || '', q: t.q || 1, b64: b64(t.data) }) } : {}) });
   function cfgPara(o) {
     if (!o || o.stage37 !== 1 || !Array.isArray(o.pads) || (o.pads.length !== 8 && o.pads.length !== NP)) throw new Error('não é um arquivo de configuração do Stage 37');
@@ -1347,7 +1347,7 @@
        * nao tem o timbre. O resto abre e o pad fica livre */
       if (typeof p.b64 !== 'string' && p.type === undefined) { falta.vazios.push(np + 1); return null; }
       if (typeof p.b64 !== 'string' || !(p.type >= 0 && p.type <= 6)) throw new Error('timbre com dados inválidos');
-      return { id: String(p.name), name: String(p.name).slice(0, 15), sub: String(p.sub || ''), cat: String(p.cat || ''), type: p.type, icon: p.icon | 0, fx: p.fx | 0, ...(p.tone >= 0 && p.tone <= 100 ? { tone: p.tone | 0 } : {}), ...(p.rev >= 0 && p.rev <= 100 ? { rev: p.rev | 0 } : {}), data: ub64(p.b64) };
+      return { id: String(p.name), name: String(p.name).slice(0, 15), sub: String(p.sub || ''), cat: String(p.cat || ''), type: p.type, icon: p.icon | 0, fx: p.fx | 0, ...(p.tone >= 0 && p.tone <= 100 ? { tone: p.tone | 0 } : {}), ...(p.rev >= 0 && p.rev <= 100 ? { rev: p.rev | 0 } : {}), ...(p.chr >= 0 && p.chr <= 100 ? { chr: p.chr | 0 } : {}), ...(p.chd >= 0 && p.chd <= 100 ? { chd: p.chd | 0 } : {}), data: ub64(p.b64) };
     });
     const sons = Array.isArray(o.samples) ? o.samples.slice(0, B.NSAMP).map((p) => {
       if (!p) return null;

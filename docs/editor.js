@@ -83,7 +83,7 @@
       e = document.createElement('select');
       c.ops.forEach((o, i) => { const op = document.createElement('option'); op.value = c.vals ? c.vals[i] : i; op.textContent = o; e.appendChild(op); });
       e.value = val;
-      e.onchange = () => { poe(+e.value); if (c.rot === 'Algoritmo') monta(); };
+      e.onchange = () => { poe(+e.value); if (c.rot === 'Algoritmo' || c.refaz) monta(); };
     } else {
       const mostra = (x) => { v.textContent = (c.sinal && x > 0 ? '+' : '') + x; };
       e = document.createElement('input');
@@ -117,7 +117,10 @@
     $('ed_volta').disabled = !t.de;
     const geral = [];
     const fx = fxs(t);
-    if (fx.length > 1) geral.push({ rot: 'Efeito', ops: fx.map((f) => FXN[f]), vals: fx, leT: (x) => x.fx, poeT: (x, v) => { x.fx = v; } });
+    if (fx.length > 1) geral.push({ rot: 'Efeito', ops: fx.map((f) => FXN[f]), vals: fx, refaz: 1, leT: (x) => x.fx, poeT: (x, v) => { x.fx = v; } });
+    if (t.fx === FX.CHORUS) geral.push(      /* os mesmos da tela FX do teclado; 45 e 60 sao o chorus de sempre */
+      { rot: 'Rate do chorus (velocidade)', min: 0, max: 100, leT: (x) => (x.chr >= 0 ? x.chr : B.CHO_R), poeT: (x, v) => { x.chr = v; } },
+      { rot: 'Depth do chorus (o quanto desafina)', min: 0, max: 100, leT: (x) => (x.chd >= 0 ? x.chd : B.CHO_D), poeT: (x, v) => { x.chd = v; } });
     if (t.type !== T.SYNTH) geral.push({ rot: 'Cutoff', min: 0, max: 100, leT: (x) => (x.tone >= 0 ? x.tone : 50), poeT: (x, v) => { x.tone = v; } });
     geral.push({ rot: 'Reverb', min: 0, max: 100, leT: (x) => (x.rev >= 0 ? x.rev : 30), poeT: (x, v) => { x.rev = v; } });
     corpo.appendChild(cartao('Efeito e reverb', geral));

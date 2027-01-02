@@ -8,9 +8,10 @@
   const TIPO = ['Piano calculado', 'FM (DX7)', 'Piano elétrico', 'Cordas', 'Órgão', 'Amostra', 'Sintetizador'];
   /* medido na compilacao de 17/12 (sim/compila.py --medir): o firmware tem 605 KB; o motor basico ocupa 182 KB.
    * O Rhodes e o orgao com Leslie sao pecas opcionais do firmware: so entram (e so gastam) se algum pad usar. */
-  const BANK_MAX = 291700;                     /* o que sobra para os timbres no firmware mais enxuto (fw/elite/basico.bin da v160, com Bluetooth, pendrive, segundo teclado, timbres e vinhetas do pendrive: 291.712 B) */
+  const CHO_R = 45, CHO_D = 60;                 /* a rapidez e a profundidade de fabrica do chorus (palco.c) */
+  const BANK_MAX = 291000;                     /* o que sobra para os timbres no firmware mais enxuto (fw/elite/basico.bin da v174, com Bluetooth, pendrive, segundo teclado, timbres e vinhetas do pendrive: 291.008 B) */
   const BANK_MAX_MKE = 378 * 1024;             /* o mesmo no MKE-P37, que nao tem Bluetooth nem pendrive (fw/mke/basico.bin: 387.200 B) */
-  const BANK_MAX_FM1 = 297740;             /* o mesmo no FM-1, com Bluetooth, pendrive e timbres do pendrive (fw/fm1/basico.bin da v160: 297.760 B) */
+  const BANK_MAX_FM1 = 297300;             /* o mesmo no FM-1, com Bluetooth, pendrive e timbres do pendrive (fw/fm1/basico.bin da v174: 297.340 B) */
   const MOTOR = { 2: 150 * 1024, 4: 65 * 1024 };
 
   const f32 = (...a) => new Uint8Array(new Float32Array(a).buffer);
@@ -785,6 +786,8 @@
       if (!s) { b[o + 36] = 255; continue; }
       b.set(latin1(limpa(s.name), 12), o);
       b.set(latin1((s.sub || '').slice(0, 21), 24), o + 12);
+      const cr = s.chr >= 0 ? s.chr : CHO_R, cd = s.chd >= 0 ? s.chd : CHO_D;
+      if (cr !== CHO_R || cd !== CHO_D) { b.fill(0, o + 30, o + 33); b[o + 31] = cr + 1; b[o + 32] = cd + 1; }   /* palco.h: pkb_slot.sub */
       if (i >= 8) { b[o + 34] = s.tone >= 0 ? s.tone + 1 : 0; b[o + 35] = s.rev >= 0 ? s.rev + 1 : 0; }   /* o padrao de fabrica: no banco 1 vai no mapa */
       b[o + 36] = s.type; b[o + 37] = s.icon; b[o + 38] = s.fx; b[o + 39] = cores ? cores[i] | 0 : 0;
       v.setUint32(o + 40, offs[i], true); v.setUint32(o + 44, s.data.length, true);
@@ -911,7 +914,7 @@
   const PADRAO_SMK = ['PNO COMPACT', 'DX PIANO', 'PAD LOW', 'CRISTAL', 'GOSPEL', 'FULL ORGAN', 'MINI BASS', 'MINI LEAD', 'DX FULLTINES', 'PULSAR', 'BRASS SWELL', 'FLAUTA'];
   const PADRAO = PADRAO_SMK;   /* no MKE-P37 tambem */
 
-  const api = { MAX_CTL, T_SPAD, SPAD0, NSPAD, NSAMP, padFw, padJunta, SPAD, padSample, padAjusta, padLe, padPcm, padOk, T, FX, TIPO, fmFabrica, BANK_MAX, BANK_MAX_MKE, BANK_MAX_FM1, fmVoice, syxParse, limpa, adpcm, pcm16, bloco8, makeZone, sampleBlob, audioToTimbre, comRelease, resample, passaBaixa, sf2Parse, sf2Zones, sf2Cuida, sf2Convert, buildBank, sizeOf, MOTOR, motorOf, ctlPadrao, CORES, hexBytes,
+  const api = { CHO_R, CHO_D, MAX_CTL, T_SPAD, SPAD0, NSPAD, NSAMP, padFw, padJunta, SPAD, padSample, padAjusta, padLe, padPcm, padOk, T, FX, TIPO, fmFabrica, BANK_MAX, BANK_MAX_MKE, BANK_MAX_FM1, fmVoice, syxParse, limpa, adpcm, pcm16, bloco8, makeZone, sampleBlob, audioToTimbre, comRelease, resample, passaBaixa, sf2Parse, sf2Zones, sf2Cuida, sf2Convert, buildBank, sizeOf, MOTOR, motorOf, ctlPadrao, CORES, hexBytes,
     library, PADRAO, PADRAO_SMK, organ, f32 };
   root.Banco = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

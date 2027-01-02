@@ -91,7 +91,7 @@ const pkb_slot *pk_slot(int i) { return bank && (unsigned)i < nslot_ && bank->sl
 /* os parametros de cada timbre que o teclado muda (a tela FX): PK_NX por timbre, 0 = o do timbre, senao valor + 1.
  * Synth: 0 ressonancia, 1 contorno, 2 decay do filtro, 3 rapidez do LFO, 4 vibrato, 5 LFO no filtro, 6 tremolo (0..100).
  * Orgao: 0 a 8 as barras (0..8), 9 percussao (0 nao, 1 a 2a, 2 a 3a), 10 vibrato (0..6). DX: 0 feedback (0..7), 1 vibrato,
- * 2 a rapidez dele. Rhodes: 0 bark, 1 bell, 2 martelo. Todos: PK_XFX, o tipo do efeito (FX_*). */
+ * 2 a rapidez dele. Rhodes: 0 bark, 1 bell, 2 martelo. Todos menos o orgao: PK_XCR e PK_XCD, o chorus. Todos: PK_XFX, o tipo do efeito (FX_*). */
 static const uint8_t *xp_;
 void pk_x(const uint8_t *x) { xp_ = x; }
 #if defined(BOARD_SMK37) || defined(PLAT_HOST)
@@ -102,6 +102,8 @@ static int xv(int s, int i) { (void)s; (void)i; return 0; }
 static int x100(int v, int max) { return (v * 100 + max / 2) / max; }   /* 0..max do timbre vira 0..100 na tela */
 static int x127(int v) { return ((v - 1) * 127 + 50) / 100; }
 static const uint8_t XS_[7] = {33, 34, 36, 45, 49, 38, 50};   /* synth: o byte de cada um */
+#define CHO_R 45                             /* o chorus de fabrica: 0,62 Hz */
+#define CHO_D 60                             /* e 150 amostras (3,4 ms) para cada lado */
 int pk_xmax(int s, int i)
 {
     const pkb_slot *S = pk_slot(s);
@@ -117,6 +119,11 @@ int pk_xval(int s, int i)                    /* o valor de agora: o do teclado o
         return v ? v - 1 : S ? S->fx : 0;
     if (v)
         return v - 1;
+    if (S->type != T_ORGAN && (i == PK_XCR || i == PK_XCD))
+    {   /* o que o site pos no timbre (palco.h, sub) ou o chorus de sempre */
+        v = S->sub[18] ? 0 : (uint8_t)S->sub[i == PK_XCR ? 19 : 20];
+        return v && v <= 101 ? v - 1 : i == PK_XCR ? CHO_R : CHO_D;
+    }
     P = (const uint8_t *)bank + S->off;
     switch (S->type) {
     case T_SYNTH:
@@ -1878,6 +1885,7 @@ void (*pk_junto)(float *l, float *r, uint32_t n);   /* quem mais soma no som ant
 #define CHL 2048u
 static float cho[2][CHL] POOL;
 static uint32_t cho_w, cho_ph;
+static float cho_d, cho_alvo, cho_hz;        /* a profundidade de agora e a pedida, em amostras, e a rapidez */
 #define RVN 8
 static const uint16_t RVL[RVN] = {1423, 1637, 1879, 2137, 2393, 2671, 2903, 3167};
 static float rvb_[1423 + 1637 + 1879 + 2137 + 2393 + 2671 + 2903 + 3167] POOL;   /* cada linha so com o que usa (RVL) */
@@ -1943,7 +1951,7 @@ void pk_render(float *ol, float *or_)
     static float bl[PK_NP][N], br[PK_NP][N], ql[PK_NP][H], qr[PK_NP][H], gl[N], gr[N], ca[N], cb[N];
     float rs[N];
     uint8_t act[PK_NP] = {0}, pact[PK_NP] = {0};
-    int i, k, p, chin = 0, amin = 0;
+    int i, k, p, chin = 0, amin = 0, chs = 0;      /* chs: de quem sao a rapidez e a profundidade do chorus: o primeiro que o usa */
     float am[N], amsh = 0.0f, amtone = 0.5f, tl[N], tr[N];
     for (i = 0; i < N; i++)
         ol[i] = or_[i] = rs[i] = ca[i] = cb[i] = 0.0f;
@@ -2040,7 +2048,7 @@ void pk_render(float *ol, float *or_)
             up2(ql[p], gl, hist[p][0]);
             up2(qr[p], gr, hist[p][1]);
             if (fx == FX_CHORUS && S->type == T_PIANO) {   /* (o volume da parte ja esta aqui) */
-                chin = 1;
+                chs = chin ? chs : ts, chin = 1;
                 for (i = 0; i < N; i++)
                     ca[i] += gl[i] * fxa[ts] * 0.9f, cb[i] += gr[i] * fxa[ts] * 0.9f;
             }
@@ -2071,7 +2079,7 @@ void pk_render(float *ol, float *or_)
                 treme(p, bl[p], br[p], fxa[ts]);
             if (fx == FX_CHORUS) {
                 float m = fxa[ts] * 0.9f * g;
-                chin = 1;
+                chs = chin ? chs : ts, chin = 1;
                 for (i = 0; i < N; i++)
                     ca[i] += bl[p][i] * m, cb[i] += br[p][i] * m;
             }
@@ -2122,14 +2130,25 @@ void pk_render(float *ol, float *or_)
             part_[og.part].meter = pk;
     }
     /* coro: um so, cada parte manda a sua dose */
-    if (chin)
+    if (chin) {
+        static uint8_t era_r, era_d;
+        int r = pk_xval(chs, PK_XCR), q = pk_xval(chs, PK_XCD);
+        if (r != era_r || q != era_d || !cho_hz) {       /* a conta so quando muda */
+            era_r = (uint8_t)r, era_d = (uint8_t)q;
+            cho_hz = 0.62f * (r == CHO_R ? 1.0f : fm_exp2f((float)(r - CHO_R) * 0.06f));   /* 0,1 a 6 Hz */
+            cho_alvo = 2.5f * (float)q / (cho_hz > 1.0f ? cho_hz : 1.0f);    /* rapido, a volta encolhe: desafina no maximo 60 centesimos */
+            if (!cho_tail)
+                cho_d = cho_alvo;
+        }
         cho_tail = 80;
+    }
     if (cho_tail) {
-        float t0, t1, t2, t3, w;
-        uint32_t d = inc_of(0.62f) * N;
+        float t0, t1, t2, t3, w, e = cho_d;
+        uint32_t d = inc_of(cho_hz) * N;
         cho_tail--;
-        t0 = 520.0f + 150.0f * tsin(cho_ph), t1 = 520.0f + 150.0f * tsin(cho_ph + d);
-        t2 = 520.0f + 150.0f * tsin(cho_ph + 0x60000000u), t3 = 520.0f + 150.0f * tsin(cho_ph + 0x60000000u + d);
+        cho_d = fm_fabsf(cho_alvo - e) < 0.01f ? cho_alvo : e + (cho_alvo - e) * 0.03f;     /* vai aos poucos: o knob nao estala */
+        t0 = 520.0f + e * tsin(cho_ph), t1 = 520.0f + cho_d * tsin(cho_ph + d);
+        t2 = 520.0f + e * tsin(cho_ph + 0x60000000u), t3 = 520.0f + cho_d * tsin(cho_ph + 0x60000000u + d);
         cho_ph += d;
         for (i = 0; i < N; i++) {
             float yl, yr, q, f;

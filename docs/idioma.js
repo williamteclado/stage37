@@ -9,6 +9,14 @@
 (function () {
   'use strict';
   const EN = {
+"Rate do chorus (velocidade)": "Chorus rate (speed)",
+"Depth do chorus (o quanto desafina)": "Chorus depth (how much it detunes)",
+"A página aparece quando o efeito é o chorus.": "This page shows up when the effect is chorus.",
+"é a velocidade e": "is the speed and",
+"é o quanto ele desafina. De fábrica vêm em 45 e 60. Para um chorus mais discreto, baixe o DEPTH.": "is how much it detunes. The factory values are 45 and 60. For a subtler chorus, lower the DEPTH.",
+"Rate e Depth no chorus": "Chorus Rate and Depth",
+"Agora dá para escolher a velocidade do chorus (RATE) e o quanto ele desafina (DEPTH), em cada timbre. No SMK-37 fica na tela FX, depois da página dos efeitos. No site, em": "You can now set the chorus speed (RATE) and how much it detunes (DEPTH) for each sound. On the SMK-37 it is on the FX screen, after the effects page. On the site, under",
+". No FM-1, só pelo site. Quem não mexer ouve o chorus de sempre.": ". On the FM-1, only from the site. If you don't touch it, the chorus sounds the same as before.",
 "SoundFont (.sf2), Kontakt (.nki) e samples": "SoundFont (.sf2), Kontakt (.nki) and samples",
 "Dá para usar samples também: escolha um ou vários áudios do mesmo instrumento (WAV, AIFF, NCW ou MP3). O site descobre a nota de cada um, e você confere antes de converter.": "You can use samples too: choose one or more recordings of the same instrument (WAV, AIFF, NCW or MP3). The site works out the note of each one, and you check them before converting.",
 "Converter SF2, NKI ou samples, ou baixar um piano pronto (em teste)": "Convert an SF2, NKI or samples, or download a ready-made piano (in testing)",

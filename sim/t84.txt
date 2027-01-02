@@ -1,0 +1,63 @@
+# a pagina CHORUS da tela FX: RATE e DEPTH de cada timbre, guardados com ele; so existe com o chorus ligado
+master 3600
+wait 300
+tap FX
+wait 100
+expect fzp 0
+tap RIGHT
+wait 60
+expect fzp 1
+echo sem chorus: daqui a seta pula a pagina dele e vai para o equalizador
+turn K1 -6
+wait 60
+expect zq0 0
+tap RIGHT
+wait 60
+expect fzp 3
+tap LEFT
+wait 60
+expect fzp 1
+turn K1 1
+wait 100
+expect zq0 1
+shot ef.png
+tap RIGHT
+wait 60
+expect fzp 2
+expect zq0 45
+expect zq1 60
+key 12 down
+wait 200
+shot cho.png
+turn K1 10
+turn K2 -15
+wait 200
+expect zq0 65
+expect zq1 30
+key 12 up
+echo guarda no pad 1 (segurar 3 s), troca e volta
+pad 0 down
+wait 3300
+pad 0 up
+wait 200
+tappad 1
+wait 200
+tappad 0
+wait 200
+expect main 0
+tap LEFT
+tap LEFT
+wait 100
+expect fzp 0
+tap RIGHT
+tap RIGHT
+wait 100
+expect fzp 2
+expect zq0 65
+expect zq1 30
+echo no fim do curso nao passa de 0 nem de 100
+turn K1 60
+turn K2 -60
+wait 100
+expect zq0 100
+expect zq1 0

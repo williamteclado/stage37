@@ -327,6 +327,8 @@ static uint8_t dados_marca(int s)
     h = (h ^ q->fx) * 16777619u;
     h = (h ^ (uint32_t)t0) * 16777619u;
     h = (h ^ (uint32_t)r0) * 16777619u;
+    if (!q->sub[18] && (q->sub[19] || q->sub[20]))      /* o chorus mexido no site (sem ele a marca e a de sempre) */
+        h = (h ^ (uint8_t)q->sub[19] ^ (uint32_t)(uint8_t)q->sub[20] << 8) * 16777619u;
     return (uint8_t)(1u + (h >> 8) % 255u);
 }
 /* o timbre s entra como principal (part 0) ou camada (1): os seus ajustes guardados, ou os de fabrica */
@@ -3310,7 +3312,7 @@ static ENXUTA void input_faders(void)               /* os faders no modo dos tim
 /* FX (um toque; segurar 1 s e o panico): a tela em quatro partes, uma para cada knob de K1 a K4 (K1 e K2 em cima). < e > trocam a
  * pagina; as primeiras sao do tipo do timbre, as duas ultimas valem para todos. KNOB BANK: o timbre ou o layer. Os pads seguem
  * escolhendo o timbre, e segurar o pad 3 s guarda tudo. */
-enum { Z_CUT, Z_ATK, Z_REL, Z_VOL, Z_FXT, Z_FXQ, Z_REV, Z_SALA, Z_EQ0, Z_EQ1, Z_EQ2, Z_MASTER, Z_X = 16 };
+enum { Z_CUT, Z_ATK, Z_REL, Z_VOL, Z_FXT, Z_FXQ, Z_REV, Z_SALA, Z_EQ0, Z_EQ1, Z_EQ2, Z_MASTER, Z_CHR, Z_CHD, Z_X = 16 };
 typedef struct { const char *tit; uint8_t id[4]; } fzpag;
 static const fzpag FZ_SYN[2] = {{"FILTRO", {Z_CUT, Z_X, Z_X + 1, Z_X + 2}}, {"LFO", {Z_X + 3, Z_X + 4, Z_X + 5, Z_X + 6}}};
 static const fzpag FZ_ORG[3] = {{"BARRAS 1 A 4", {Z_X, Z_X + 1, Z_X + 2, Z_X + 3}}, {"BARRAS 5 A 8", {Z_X + 4, Z_X + 5, Z_X + 6, Z_X + 7}},
@@ -3318,8 +3320,9 @@ static const fzpag FZ_ORG[3] = {{"BARRAS 1 A 4", {Z_X, Z_X + 1, Z_X + 2, Z_X + 3
 static const fzpag FZ_RHO[1] = {{"PIANO EL\xC9TRICO", {Z_CUT, Z_X, Z_X + 1, Z_X + 2}}};
 static const fzpag FZ_FM[1] = {{"FM", {Z_CUT, Z_X, Z_X + 1, Z_X + 2}}};
 static const fzpag FZ_SOM[1] = {{"SOM", {Z_CUT, Z_ATK, Z_REL, Z_VOL}}};
-static const fzpag FZ_TODOS[2] = {{"EFEITOS", {Z_FXT, Z_FXQ, Z_REV, Z_SALA}}, {"EQUALIZADOR", {Z_EQ0, Z_EQ1, Z_EQ2, Z_MASTER}}};
+static const fzpag FZ_TODOS[3] = {{"EFEITOS", {Z_FXT, Z_FXQ, Z_REV, Z_SALA}}, {"CHORUS", {Z_CHR, Z_CHD, Z_FXQ, Z_REV}}, {"EQUALIZADOR", {Z_EQ0, Z_EQ1, Z_EQ2, Z_MASTER}}};
 static int fz_proprias(int ty) { return ty == T_SYNTH ? 2 : ty == T_ORGAN ? 3 : 1; }
+static int fz_cho(void) { return edit_type() != T_ORGAN && pk_fxde(edit_slot()) == FX_CHORUS; }   /* a pagina CHORUS so existe com ele ligado */
 static const fzpag *fz_pag(void)
 {
     int ty = edit_type(), n = fz_proprias(ty);
@@ -3328,8 +3331,10 @@ static const fzpag *fz_pag(void)
         ui.fzp = (uint8_t)(ui.fzp >= era ? n + ui.fzp - era : 0);
         ui.fzty = (uint8_t)ty;
     }
+    if (ui.fzp == n + 1 && !fz_cho())
+        ui.fzp = (uint8_t)n, ui.fzd |= 15u, ui.head = 1;
     if (ui.fzp >= n)
-        return &FZ_TODOS[(ui.fzp - n) & 1];
+        return &FZ_TODOS[ui.fzp - n > 2 ? 2 : ui.fzp - n];
     return (ty == T_SYNTH ? FZ_SYN : ty == T_ORGAN ? FZ_ORG : ty == T_RHODES ? FZ_RHO : ty == T_FM ? FZ_FM : FZ_SOM) + ui.fzp;
 }
 static ENXUTA void fz_titulo(void)
@@ -3338,7 +3343,7 @@ static ENXUTA void fz_titulo(void)
     const fzpag *g = fz_pag();
     const pkb_slot *s = pk_slot(edit_slot());
     cat_(t, s ? s->name : ""), cat_(t, "  \xB7  "), cat_(t, g->tit);
-    cat_(q, "< "), num_(q, ui.fzp + 1), cat_(q, "/"), num_(q, fz_proprias(ui.fzty) + 2), cat_(q, " >");
+    cat_(q, "< "), num_(q, ui.fzp + (ui.fzp < fz_proprias(ui.fzty) + 2 || fz_cho())), cat_(q, "/"), num_(q, fz_proprias(ui.fzty) + 2 + fz_cho()), cat_(q, " >");
     {
         int32_t x = (bat_lvl ? 206 : 228) - text_w(&F_TXT, q);
         cv_text(12, 4, &F_TXT, 12 + text_w(&F_TXT, t) < x - 4 ? t : g->tit, K_VERDE);   /* sem lugar: so o nome da pagina */
@@ -3347,7 +3352,7 @@ static ENXUTA void fz_titulo(void)
 }
 static const char *fz_nome(int id)
 {
-    static const char *const N0[12] = {"CUTOFF", "ATAQUE", "RELEASE", "VOLUME", "TIPO", "QUANTO", "REVERB", "SALA", "GRAVE", "MEDIO", "AGUDO", "MASTER"};
+    static const char *const N0[14] = {"CUTOFF", "ATAQUE", "RELEASE", "VOLUME", "TIPO", "QUANTO", "REVERB", "SALA", "GRAVE", "MEDIO", "AGUDO", "MASTER", "RATE", "DEPTH"};
     static const char *const XS[7] = {"RESSON.", "CONTORNO", "DECAY", "RAPIDEZ", "VIBRATO", "NO FILTRO", "TREMOLO"};
     static const char *const XO[11] = {"16'", "5 1/3'", "8'", "4'", "2 2/3'", "2'", "1 3/5'", "1 1/3'", "1'", "PERCUSS.", "VIBRATO"};
     static const char *const XR[3] = {"BARK", "BELL", "MARTELO"}, *const XF[3] = {"FEEDBACK", "VIBRATO", "RAPIDEZ"};
@@ -3372,6 +3377,7 @@ static ENXUTA int fz_le(int id, int *mx)            /* o valor de agora e o maxi
     case Z_SALA: return set.rsize;
     case Z_EQ0: case Z_EQ1: case Z_EQ2: *mx = 24; return set.eq[id - Z_EQ0] + 12;
     case Z_MASTER: return set.master;
+    case Z_CHR: case Z_CHD: return pk_xval(s, id - Z_CHR + PK_XCR);
     default: *mx = pk_xmax(s, id - Z_X); return pk_xval(s, id - Z_X);
     }
 }
@@ -3387,7 +3393,7 @@ static ENXUTA void fz_poe(int q, int id, int e)
             return;
         set.x[s][PK_XFX] = (uint8_t)(v == pk_slot(s)->fx ? 0 : v + 1);
         S8(fx, s) = FXD[v];
-        ui.fzd |= 2u;
+        ui.fzd |= 2u, ui.head = 1;           /* (o chorus tem uma pagina a mais) */
     } else {
         v = clamp(v + (mx == 100 ? 2 * e : d), 0, mx);
         switch (id) {
@@ -3400,6 +3406,7 @@ static ENXUTA void fz_poe(int q, int id, int e)
         case Z_SALA: set.rsize = (uint8_t)v; break;
         case Z_EQ0: case Z_EQ1: case Z_EQ2: set.eq[id - Z_EQ0] = (int8_t)(v - 12); break;
         case Z_MASTER: set.master = (uint8_t)v; break;
+        case Z_CHR: case Z_CHD: set.x[s][id - Z_CHR + PK_XCR] = (uint8_t)(v + 1); break;
         default: set.x[s][id - Z_X] = (uint8_t)(v + 1); break;
         }
     }
@@ -3473,10 +3480,12 @@ static ENXUTA void input_fz(uint32_t sh)            /* K1 a K4 e as setas, com a
 {
     static const int EK[4] = {EN_K1, EN_K2, EN_K3, EN_K4};
     const fzpag *g = fz_pag();
-    int i, e, n = fz_proprias(ui.fzty) + 2;
+    int i, e, m = fz_proprias(ui.fzty) + 1, n = m + 2;
     uint32_t L = sh >> SB_LEFT & 1u, R = sh >> SB_RIGHT & 1u;
     if (L ^ R) {
         ui.fzp = (uint8_t)((ui.fzp + (R ? 1 : n - 1)) % n);
+        if (ui.fzp == m && !fz_cho())
+            ui.fzp = (uint8_t)(R ? m + 1 : m - 1);
         ui.fzd |= 15u;
         ui.head = 1;
         g = fz_pag();

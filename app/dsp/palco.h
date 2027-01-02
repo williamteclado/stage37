@@ -11,7 +11,8 @@ enum { FX_NONE, FX_CHORUS, FX_TREMOLO, FX_LESLIE, FX_WIDTH, FX_AMBI, FX_SHIMMER 
 #define PK_BLK 32
 #define PKB_MAGIC 0x31424C50u                /* "PLB1" */
 typedef struct {
-    char name[12], sub[24];                  /* nome em maiusculas ASCII; descricao em Latin-1 */
+    char name[12], sub[24];                  /* nome em maiusculas ASCII; descricao em Latin-1. Com ela ate 18 letras, sub[19] e
+                                              * sub[20] sao a rapidez e a profundidade do chorus do timbre + 1 (0: as de fabrica) */
     uint8_t type, icon, fx, cor;             /* type 255: pad vazio; cor: a luz do pad (0 verde ... 8, PK_CORES em app.c) */
     uint32_t off, len;                       /* os dados do timbre, a partir do comeco do banco */
 } pkb_slot;
@@ -135,6 +136,8 @@ void pk_level(int part, float g);
 extern void (*pk_junto)(float *l, float *r, uint32_t n);
 void pk_tone(int slot, float v);             /* 0..1, 0.5 = neutro */
 #define PK_NX 12                             /* os parametros da tela FX por timbre: 0 = o do timbre, senao valor + 1 (palco.c diz quais) */
+#define PK_XCR 9                             /* menos no orgao: a rapidez e a profundidade do chorus (0..100) */
+#define PK_XCD 10
 #define PK_XFX 11                            /* o ultimo: o tipo do efeito */
 void pk_x(const uint8_t *x);                 /* onde eles estao: NSLOT x PK_NX bytes (0: ninguem mexe) */
 int pk_xval(int slot, int i);                /* o valor de agora */
